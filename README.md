@@ -11,7 +11,7 @@ apps/<slug>.sealed        each app page, sealed with keys/apps_public.b64
 keys/apps_public.b64      public sealing key (safe to publish; it can only lock, not unlock)
 scripts/stage_apps.py     publisher step: privacy pre-check + seal + manifest
 scripts/seal.py           X25519 + AES-GCM sealing (seal / open / keygen)
-scripts/privacy.py        privacy gate (account numbers, dollar balances, client names)
+scripts/privacy.py        privacy gate (account numbers, client names; dollar amounts always allowed)
 scripts/build_site.py     Action step: open, re-check, passcode-encrypt, build home page
 .github/workflows/publish.yml   build + deploy to GitHub Pages on every push to apps/
 docs/PUBLISHER.md         exact steps the scheduled publisher follows
@@ -31,7 +31,7 @@ docs/PUBLISHER.md         exact steps the scheduled publisher follows
 - `APPS_PRIVATE_KEY` — opens sealed pages (pairs with keys/apps_public.b64)
 - `BLOCKED_NAMES` — optional; client names, one per line. Never commit names anywhere.
 
-Privacy exception (Kevin, Nov 28 2026): apps named "... Trade report" may show expected dollar values per account; account numbers and client names are still blocked.
+Privacy rule (Kevin, Nov 29 2026): dollar amounts are always fine on every page. Only personal identity info (account numbers, client names) is blocked; the PII scrub skill tokenizes that upstream without deleting data.
 
 ## URLs
 - Home: https://projects.kevinsilverman.com/

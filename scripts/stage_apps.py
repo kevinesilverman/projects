@@ -7,7 +7,7 @@ Usage: python scripts/stage_apps.py <download_dir> <drive_meta.json>
    <download_dir>/<name>)
 
 What it does:
-  - privacy pre-check on each page (account numbers, dollar balances); a page
+  - privacy pre-check on each page (account numbers; dollar amounts are never checked); a page
     that fails is NOT sealed, its tile shows "Held", and it is listed in
     held_now.json for the publisher's alert email
   - seals passing pages with the public key -> apps/<slug>.sealed
