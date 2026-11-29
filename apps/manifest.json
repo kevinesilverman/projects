@@ -1,5 +1,5 @@
 {
- "published": "2026-11-29T03:03:15+00:00",
+ "published": "2026-11-29T03:11:48+00:00",
  "apps": [
   {
    "slug": "research-desk",
@@ -15,9 +15,7 @@
    "file": "scvd-trade-report.sealed",
    "updated": "2026-11-28T03:35:42.849Z",
    "drive_id": "1qVRrHrUpo-r2svpFkB2PZBKrSZeNGJTD",
-   "sha256": "345c3d86465fd812bf34a7deb8f8f514134d14888ba594d552ca0f838120b238",
-   "held": true,
-   "held_reason": "dollar balance (18 match(es))"
+   "sha256": "345c3d86465fd812bf34a7deb8f8f514134d14888ba594d552ca0f838120b238"
   },
   {
    "slug": "mission-control",

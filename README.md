@@ -31,6 +31,8 @@ docs/PUBLISHER.md         exact steps the scheduled publisher follows
 - `APPS_PRIVATE_KEY` — opens sealed pages (pairs with keys/apps_public.b64)
 - `BLOCKED_NAMES` — optional; client names, one per line. Never commit names anywhere.
 
+Privacy exception (Kevin, Nov 28 2026): apps named "... Trade report" may show expected dollar values per account; account numbers and client names are still blocked.
+
 ## URLs
 - Home: https://projects.kevinsilverman.com/
 - Each app: https://projects.kevinsilverman.com/<slug>/ (slug = file name, lower-case, hyphens)

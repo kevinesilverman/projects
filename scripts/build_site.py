@@ -218,7 +218,7 @@ def main():
             held.append({"title": title, "reason": f"could not open sealed file ({type(e).__name__})"})
             tiles.append(tile)
             continue
-        hits = privacy.check(page)
+        hits = privacy.check(page, title)
         if hits:
             tile["held"] = True
             held.append({"title": title, "reason": "; ".join(f"{a} ({b})" for a, b in hits)})

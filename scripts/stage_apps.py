@@ -57,12 +57,15 @@ def main(dl_dir, meta_path):
         prev = old.get(slug, {})
         entry = {"slug": slug, "title": title, "file": f"{slug}.sealed",
                  "updated": m.get("modifiedTime", ""), "drive_id": m.get("id", ""), "sha256": digest}
-        if prev.get("sha256") == digest and (prev.get("held")
-                                             or os.path.exists(os.path.join(APPS, entry["file"]))):
-            apps.append(prev)  # unchanged since last publish (held stays held, no new alert)
+        same = prev.get("sha256") == digest
+        if same and not prev.get("held") and os.path.exists(os.path.join(APPS, entry["file"])):
+            apps.append(prev)  # unchanged since last publish
+            continue
+        hits = privacy.check(raw.decode("utf-8", errors="replace"), title)
+        if hits and same and prev.get("held"):
+            apps.append(prev)  # still held, same file: no new commit, no repeat alert
             continue
         changed = True
-        hits = privacy.check(raw.decode("utf-8", errors="replace"))
         if hits:
             reason = "; ".join(f"{a} ({b})" for a, b in hits)
             entry.update(held=True, held_reason=reason)
