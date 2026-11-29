@@ -1,5 +1,5 @@
 {
- "published": "2026-11-29T03:11:48+00:00",
+ "published": "2026-11-29T03:21:24+00:00",
  "apps": [
   {
    "slug": "research-desk",
@@ -13,9 +13,9 @@
    "slug": "scvd-trade-report",
    "title": "SCVD Trade Report",
    "file": "scvd-trade-report.sealed",
-   "updated": "2026-11-28T03:35:42.849Z",
-   "drive_id": "1qVRrHrUpo-r2svpFkB2PZBKrSZeNGJTD",
-   "sha256": "345c3d86465fd812bf34a7deb8f8f514134d14888ba594d552ca0f838120b238"
+   "updated": "2026-11-29T03:21:14.790Z",
+   "drive_id": "1WQ7ZgQmkYJULtGic2Og1PaRgw9foUm4U",
+   "sha256": "e32818c65d1a6eb9f307d35f0e8526b1acd2b7e30a94358c4963c478c90cb548"
   },
   {
    "slug": "mission-control",
