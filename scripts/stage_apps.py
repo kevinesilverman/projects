@@ -28,7 +28,7 @@ import privacy  # noqa: E402
 import seal  # noqa: E402
 
 APPS = os.path.join(HERE, "..", "apps")
-ORDER = ["PM Dashboard", "Trade report", "Research Desk", "SCVD Trade Report", "Mission Control"]
+ORDER = ["PM Dashboard", "SCVD Trade Report", "Equity Research List", "Mission Control"]
 
 
 def slugify(title):

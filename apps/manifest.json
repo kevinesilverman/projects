@@ -1,14 +1,6 @@
 {
- "published": "2026-11-29T03:21:24+00:00",
+ "published": "2026-11-29T17:42:51+00:00",
  "apps": [
-  {
-   "slug": "research-desk",
-   "title": "Research Desk",
-   "file": "research-desk.sealed",
-   "updated": "2026-11-28T03:27:21.127Z",
-   "drive_id": "1BJW3w06RjGtJ3Fn-Fiu9BigG-kO6P2zQ",
-   "sha256": "01859337a6dca6e7482cfd64775e05798d20a8d906a117873cabff3791033a75"
-  },
   {
    "slug": "scvd-trade-report",
    "title": "SCVD Trade Report",
@@ -16,6 +8,14 @@
    "updated": "2026-11-29T03:21:14.790Z",
    "drive_id": "1WQ7ZgQmkYJULtGic2Og1PaRgw9foUm4U",
    "sha256": "e32818c65d1a6eb9f307d35f0e8526b1acd2b7e30a94358c4963c478c90cb548"
+  },
+  {
+   "slug": "equity-research-list",
+   "title": "Equity Research List",
+   "file": "equity-research-list.sealed",
+   "updated": "2026-11-29T17:42:28.453Z",
+   "drive_id": "1kbrrc9eTwwxEZPGSe_EO2co6VVLPtJ5i",
+   "sha256": "bc0cae3bb77916f7629817b23e77981dbc7e6709877f8ca714ec42dd971a7328"
   },
   {
    "slug": "mission-control",
