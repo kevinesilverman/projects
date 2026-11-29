@@ -1,1 +1,31 @@
-{"published": "", "apps": []}
+{
+ "published": "2026-11-29T03:03:15+00:00",
+ "apps": [
+  {
+   "slug": "research-desk",
+   "title": "Research Desk",
+   "file": "research-desk.sealed",
+   "updated": "2026-11-28T03:27:21.127Z",
+   "drive_id": "1BJW3w06RjGtJ3Fn-Fiu9BigG-kO6P2zQ",
+   "sha256": "01859337a6dca6e7482cfd64775e05798d20a8d906a117873cabff3791033a75"
+  },
+  {
+   "slug": "scvd-trade-report",
+   "title": "SCVD Trade Report",
+   "file": "scvd-trade-report.sealed",
+   "updated": "2026-11-28T03:35:42.849Z",
+   "drive_id": "1qVRrHrUpo-r2svpFkB2PZBKrSZeNGJTD",
+   "sha256": "345c3d86465fd812bf34a7deb8f8f514134d14888ba594d552ca0f838120b238",
+   "held": true,
+   "held_reason": "dollar balance (18 match(es))"
+  },
+  {
+   "slug": "mission-control",
+   "title": "Mission Control",
+   "file": "mission-control.sealed",
+   "updated": "2026-11-28T23:41:17.544Z",
+   "drive_id": "1a9rVAw2rxwhXa4m8K8DRtH-tF_aUuhhE",
+   "sha256": "942fa196d5f596882c0cea8979cb0902aed2bd794d61d89b17113e7be0e352e4"
+  }
+ ]
+}
