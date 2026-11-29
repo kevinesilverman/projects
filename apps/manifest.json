@@ -1,5 +1,5 @@
 {
- "published": "2026-11-29T17:42:51+00:00",
+ "published": "2026-11-29T23:53:08+00:00",
  "apps": [
   {
    "slug": "scvd-trade-report",
@@ -13,9 +13,9 @@
    "slug": "equity-research-list",
    "title": "Equity Research List",
    "file": "equity-research-list.sealed",
-   "updated": "2026-11-29T17:42:28.453Z",
-   "drive_id": "1kbrrc9eTwwxEZPGSe_EO2co6VVLPtJ5i",
-   "sha256": "bc0cae3bb77916f7629817b23e77981dbc7e6709877f8ca714ec42dd971a7328"
+   "updated": "2026-11-29T23:52:45.571Z",
+   "drive_id": "1d4jx8zgwvY-XcqThYMUJ92FE92vVb4Ke",
+   "sha256": "1e041a10d15d254b3c18a7a3ce17cb2503ac0cbf61f76b1d885bd1cb3ccfcf3c"
   },
   {
    "slug": "mission-control",
