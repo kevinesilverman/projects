@@ -1,0 +1,66 @@
+name: Publish Madison apps
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**", "scripts/**", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -q cryptography pillow
+
+      - name: Build encrypted site (privacy gate runs here)
+        env:
+          APPS_PRIVATE_KEY: ${{ secrets.APPS_PRIVATE_KEY }}
+          DASH_PASSCODE: ${{ secrets.DASH_PASSCODE }}
+          BLOCKED_NAMES: ${{ secrets.BLOCKED_NAMES }}
+        run: python scripts/build_site.py
+
+      - name: Alert on privacy holds (GitHub emails kevin.e.silverman@gmail.com)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python - <<'EOF'
+          import json, subprocess, datetime
+          held = json.load(open("held.json"))
+          if held:
+              day = datetime.date.today().isoformat()
+              body = "These apps were NOT published because the privacy gate stopped them. The Drive copy is untouched; fix it there and the next publish will pick it up.\n\n"
+              body += "\n".join(f"- **{h['title']}**: {h['reason']}" for h in held)
+              body += "\n\n(Values are never echoed here. Close this issue once fixed.)"
+              subprocess.run(["gh", "issue", "create", "--title", f"Privacy hold {day}: " + ", ".join(h["title"] for h in held), "--body", body], check=False)
+          EOF
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
