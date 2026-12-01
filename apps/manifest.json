@@ -1,37 +1,53 @@
 {
- "published": "2026-11-30T00:32:05+00:00",
+ "published": "2026-12-01T03:39:05+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
    "title": "PM Dashboard",
    "file": "pm-dashboard.sealed",
-   "updated": "2026-11-29T23:53:34.475Z",
-   "drive_id": "1ilXUE-8pFuZtMgi-K3ZaBZfbA901C_nQ",
-   "sha256": "dc0e9bed02a0153b2324c7e18a7e3f05a081f06c212ce730d7adcf26df0501fc"
-  },
-  {
-   "slug": "scvd-trade-report",
-   "title": "SCVD Trade Report",
-   "file": "scvd-trade-report.sealed",
-   "updated": "2026-11-29T03:21:14.790Z",
-   "drive_id": "1WQ7ZgQmkYJULtGic2Og1PaRgw9foUm4U",
-   "sha256": "e32818c65d1a6eb9f307d35f0e8526b1acd2b7e30a94358c4963c478c90cb548"
-  },
-  {
-   "slug": "equity-research-list",
-   "title": "Equity Research List",
-   "file": "equity-research-list.sealed",
-   "updated": "2026-11-30T00:31:34.145Z",
-   "drive_id": "1wbhxxhG3KpmEM1qYAqLKtOV2wpKPQ11s",
-   "sha256": "b390305a06dc4aa8f5a12ce299a3ed98a436a8b3dd812e2176af3577a01ca112"
+   "updated": "2026-12-01T01:15:13.109Z",
+   "drive_id": "1NsSLuDTxdE8ZMGC--RAUrvGLU5v2SOud",
+   "sha256": "993f7abf7bb40c39e3bec04ab5287c812d5e12dec85146b0e67a6b88a1d6584d"
   },
   {
    "slug": "mission-control",
    "title": "Mission Control",
    "file": "mission-control.sealed",
-   "updated": "2026-11-29T22:50:53.336Z",
-   "drive_id": "1AWFa0tNz81Pvdn2_iumxV5RhXVlWjun6",
-   "sha256": "4893bc61e89975886ae03a948b5facca4f7f0aeca8df0a535d19416af5cf2d34"
+   "updated": "2026-11-30T18:51:54.807Z",
+   "drive_id": "1KtwJMqj0rKFlcTn4CPkEP6f2TYA2VeXe",
+   "sha256": "89d4f2282f1f894944874721dac1f643cc6ddf3bc1e53563b838a324aea62335"
+  },
+  {
+   "slug": "investment-committee-report",
+   "title": "Investment Committee Report",
+   "file": "investment-committee-report.sealed",
+   "updated": "2026-11-30T23:15:44.904Z",
+   "drive_id": "1R8HU_4bsjYehLDYNK0nwkqqTeuXX8JV4",
+   "sha256": "6d181f1749da7ca45290a418d10220e39e2f3361ec8d5dd9de62355da682b421"
+  },
+  {
+   "slug": "madison-research",
+   "title": "Madison Research",
+   "file": "madison-research.sealed",
+   "updated": "2026-12-01T01:15:17.785Z",
+   "drive_id": "1-p0AxonyETGnthbwk8HsDRueUFtSR8hf",
+   "sha256": "2548e9130b51284f7aa1558b44274886e1e41e3237c50a3c49e1c690c6cc3d58"
+  },
+  {
+   "slug": "research-dashboard",
+   "title": "Research Dashboard",
+   "file": "research-dashboard.sealed",
+   "updated": "2026-12-01T01:15:15.458Z",
+   "drive_id": "1VJzWZdrmQaKqjSkMOqlu9wSZ8h33h82X",
+   "sha256": "d10e648d37c9bc265b9c8b246ea0e42fdcfc454e0be85ef761e3e6d6863cad15"
+  },
+  {
+   "slug": "trade-report",
+   "title": "Trade Report",
+   "file": "trade-report.sealed",
+   "updated": "2026-12-01T03:38:49.625Z",
+   "drive_id": "1-wtGCU-70m_2AXUhGBq21KDPoE5uFqyT",
+   "sha256": "d274b412f0effcece686e1bdd756f6ae0c4ec6f19259acfc9a368f19c9923f64"
   }
  ]
 }
