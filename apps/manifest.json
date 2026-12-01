@@ -1,5 +1,5 @@
 {
- "published": "2026-12-01T03:39:05+00:00",
+ "published": "2026-12-01T19:54:26+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
@@ -16,6 +16,14 @@
    "updated": "2026-11-30T18:51:54.807Z",
    "drive_id": "1KtwJMqj0rKFlcTn4CPkEP6f2TYA2VeXe",
    "sha256": "89d4f2282f1f894944874721dac1f643cc6ddf3bc1e53563b838a324aea62335"
+  },
+  {
+   "slug": "equity-list",
+   "title": "Equity List",
+   "file": "equity-list.sealed",
+   "updated": "2026-12-01T19:54:20.221Z",
+   "drive_id": "18vH7ktKkUVKSB-WpidV40Z6f9U65alAK",
+   "sha256": "97ffa22ff6e60bc7719f463f940cf3630a584abdfdc5c74ae64b62f66f7ccadd"
   },
   {
    "slug": "investment-committee-report",
