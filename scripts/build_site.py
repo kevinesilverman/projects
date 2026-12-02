@@ -98,18 +98,26 @@ input{{width:100%;font:inherit;font-size:1.1rem;text-align:center;padding:12px;b
 input:focus{{border-color:{GOLD}}}
 button{{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;background:{NAVY};color:#fff}}
 button:disabled{{opacity:.6}}
-.msg{{min-height:1.2em;font-size:.83rem;margin-top:10px;color:#6b6f7b}}.msg.err{{color:#b23b3b}}"""
+.msg{{min-height:1.2em;font-size:.83rem;margin-top:10px;color:#6b6f7b}}.msg.err{{color:#b23b3b}}
+.rem{{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:.85rem;color:#6b6f7b}}
+.rem input{{width:auto;margin:0;accent-color:{NAVY}}}
+.un{{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}}"""
 
 # Same lock as sched: PBKDF2-SHA256 250k -> AES-GCM in the browser.
-# A device is remembered only after the passcode has been typed correctly
-# on it twice, so a one-time unlock on a guest device is never saved.
+# Kevin, 2 Dec 2026: once per device, never again. A correct entry is
+# remembered site-wide (localStorage + 1-year cookie) unless "Remember this
+# device" is unticked (use that on a borrowed computer). The form lets the
+# browser's password manager save and fill the passcode.
 LOCK_JS = r"""(function(){
 var SALT="__SALT__",IV="__IV__",CT="__CT__",ITER=__ITER__;
-var K_CODE="mp_apps_code",K_SEEN="mp_apps_seen";
+var K_CODE="mp_apps_code";
 function b(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function del(k){try{localStorage.removeItem(k)}catch(e){}}
+function ck(){var m=document.cookie.match(/(?:^|; )mp_apps_code=([^;]*)/);return m?decodeURIComponent(m[1]):null}
+function setck(v){try{document.cookie="mp_apps_code="+encodeURIComponent(v)+"; Max-Age=31536000; Path=/; SameSite=Lax; Secure"}catch(e){}}
+function delck(){try{document.cookie="mp_apps_code=; Max-Age=0; Path=/; SameSite=Lax; Secure"}catch(e){}}
 async function unlock(code){
  var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);
  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(SALT),iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
@@ -117,17 +125,17 @@ async function unlock(code){
  return new TextDecoder().decode(pt);
 }
 function show(h){try{sessionStorage.setItem(K_CODE,window.__c||"")}catch(e){}document.open();document.write(h);document.close()}
-var msg=document.getElementById("msg"),pc=document.getElementById("pc"),go=document.getElementById("go");
-var saved=get(K_CODE),sess=null;try{sess=sessionStorage.getItem(K_CODE)}catch(e){}
+var msg=document.getElementById("msg"),pc=document.getElementById("pc"),go=document.getElementById("go"),rm=document.getElementById("rm");
+var saved=get(K_CODE)||ck(),sess=null;try{sess=sessionStorage.getItem(K_CODE)}catch(e){}
 var auto=saved||sess;
 if(auto){msg.textContent="Opening…";window.__c=auto;
- unlock(auto).then(show).catch(function(){if(saved)del(K_CODE);try{sessionStorage.removeItem(K_CODE)}catch(e){}msg.textContent="";pc.focus()})}
+ unlock(auto).then(function(h){if(saved){set(K_CODE,saved);setck(saved)}show(h)})
+  .catch(function(){del(K_CODE);delck();try{sessionStorage.removeItem(K_CODE)}catch(e){}msg.textContent="";pc.focus()})}
 document.getElementById("f").addEventListener("submit",function(e){
  e.preventDefault();var code=pc.value.trim();if(!code)return;
  go.disabled=true;msg.className="msg";msg.textContent="Checking…";
  unlock(code).then(function(h){
-  var n=parseInt(get(K_SEEN)||"0",10)+1;
-  if(n>=2){set(K_CODE,code);del(K_SEEN)}else{set(K_SEEN,String(n))}
+  if(!rm||rm.checked){set(K_CODE,code);setck(code)}else{del(K_CODE);delck()}
   window.__c=code;show(h);
  }).catch(function(){go.disabled=false;pc.value="";msg.className="msg err";msg.textContent="Incorrect password"});
 });
@@ -143,10 +151,12 @@ def lock_page(inner_html, passcode, icon, title):
     js = (LOCK_JS.replace("__SALT__", b64(salt)).replace("__IV__", b64(iv))
           .replace("__CT__", b64(ct)).replace("__ITER__", str(PBKDF2_ITER)))
     return (f"<!doctype html><html lang=\"en\"><head>{head(title, icon)}<style>{BASE_CSS}\n{LOCK_CSS}</style></head><body>"
-            f"<form class=\"lock\" id=\"f\" autocomplete=\"off\"><img class=\"logo\" src=\"{icon}\" alt=\"\">"
+            f"<form class=\"lock\" id=\"f\" method=\"post\" action=\"#\"><img class=\"logo\" src=\"{icon}\" alt=\"\">"
             f"<h1>{E(title)}</h1><p>Madison Partners &middot; enter password</p>"
-            f"<input id=\"pc\" type=\"password\" inputmode=\"numeric\" autocomplete=\"current-password\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Passcode\">"
-            f"<button id=\"go\" type=\"submit\">Unlock</button><div class=\"msg\" id=\"msg\"></div></form>"
+            f"<input class=\"un\" type=\"text\" name=\"username\" value=\"madison\" autocomplete=\"username\" tabindex=\"-1\" aria-hidden=\"true\">"
+            f"<input id=\"pc\" name=\"password\" type=\"password\" autocomplete=\"current-password\" autocapitalize=\"off\" spellcheck=\"false\" aria-label=\"Passcode\">"
+            f"<button id=\"go\" type=\"submit\">Unlock</button>"
+            f"<label class=\"rem\"><input id=\"rm\" type=\"checkbox\" checked> Remember this device</label><div class=\"msg\" id=\"msg\"></div></form>"
             f"<script>{js}</script></body></html>")
 
 
