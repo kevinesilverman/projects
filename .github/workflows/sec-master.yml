@@ -1,0 +1,26 @@
+name: SEC master data
+
+# Pulls SEC EDGAR filings for every company on the Universe tab of the Madison SEC Master Data sheet
+# and posts them into the sheet. Runs nightly at about 2:15 am Central; run it by hand from the
+# Actions tab (Run workflow) for an immediate refresh.
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pull SEC data into the sheet
+        env:
+          SEC_WEBAPP: ${{ secrets.SEC_WEBAPP }}
+        run: node sec/pull.js
