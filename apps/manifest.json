@@ -1,5 +1,5 @@
 {
- "published": "2026-12-03T03:04:41+00:00",
+ "published": "2026-12-03T03:19:55+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
@@ -37,9 +37,9 @@
    "slug": "investment-committee-report",
    "title": "Investment Committee Report",
    "file": "investment-committee-report.sealed",
-   "updated": "2026-12-03T03:04:13.763Z",
-   "drive_id": "1Kkei1Ayv15yFeUF5ROqre5YKwxyqmBPO",
-   "sha256": "a3192dccd4cbfe82f033f4e5d211109c230e8fd70f4ce20fb732c4981e194730"
+   "updated": "2026-12-03T03:17:20.186Z",
+   "drive_id": "1n7plQJQJBnL3n1R0hB55XsIYvzs-C8Na",
+   "sha256": "5bf3dfe7919d52dd439b3afd58ad65a97bb06c741c431c8a5d3047a513190e59"
   },
   {
    "slug": "madison-research",
@@ -53,9 +53,9 @@
    "slug": "trade-report",
    "title": "Trade Report",
    "file": "trade-report.sealed",
-   "updated": "2026-12-03T03:04:15.757Z",
-   "drive_id": "1ZahlBE6wR01xmzWcZeFrKTyMa5ltSB8Y",
-   "sha256": "fcb3252cc95c81c38e4da4b2fe1d87996b8d992bc944128ad69b44fe98bc0a2b"
+   "updated": "2026-12-03T03:17:18.882Z",
+   "drive_id": "138ZzdWfdiVRUi5c8vtZyfB1ddkNHJuwl",
+   "sha256": "dadd037b4f9a4cf37e6c156d2d5c40044832dfd9e330941a78754ceee04af55e"
   }
  ]
 }
