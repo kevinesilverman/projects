@@ -103,8 +103,12 @@ function latest_(S) {
   var I = function(k){ return inst_(S[k]); };
   var n = function(v){ return v == null ? 0 : v; };
   var any = function(){ for (var a = 0; a < arguments.length; a++) if (arguments[a] != null) return true; return false; };
-  var rev = ttm_(S['Revenue']) || ttm_(S['Net interest income']);
-  var ref = rev || ttm_(S['Net income']);
+  // Reference period = the newest TTM among revenue, net interest income and net income. A series that
+  // stopped being reported (e.g. a filer switched revenue tags) is ignored if it ends more than ~5 months earlier.
+  var cands = [ttm_(S['Revenue']), ttm_(S['Net interest income']), ttm_(S['Net income'])].filter(Boolean);
+  var ref = cands.sort(function(a, b){ return a.end < b.end ? 1 : -1; })[0] || null;
+  var fresh = function(x){ return x && ref && (new Date(ref.end) - new Date(x.end)) < 150 * 864e5 ? x : null; };
+  var rev = fresh(ttm_(S['Revenue'])) || fresh(ttm_(S['Net interest income']));
   var revAgo = ttmAgo_(S['Revenue']);
   var gp = T('Gross profit'); if (gp == null && T('Revenue') != null && T('Cost of revenue') != null) gp = T('Revenue') - T('Cost of revenue');
   var oi = T('Operating income'), da = T('D&A');

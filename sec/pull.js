@@ -11,23 +11,30 @@ const pad = c => ('0000000000' + c).slice(-10);
 
 async function sec(url) {
   for (let a = 0; a < 3; a++) {
-    const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Encoding': 'gzip, deflate' } });
+    let r; try { r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Encoding': 'gzip, deflate' }, signal: AbortSignal.timeout(45000) }); } catch (e) { await sleep(2000 * (a + 1)); continue; }
     if (r.ok) return r.json();
     if (r.status === 404) return null;
     await sleep(2000 * (a + 1));
   }
   throw new Error('SEC request failed');
 }
-async function hook(body) {
-  const r = await fetch(HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), redirect: 'follow' });
-  const t = await r.text();
-  if (!r.ok || !t.startsWith('ok')) throw new Error('sheet refused: ' + r.status + ' ' + t.slice(0, 120));
-  return t;
+async function hook(body) {   // up to 3 tries, 2 minutes each
+  let last = '';
+  for (let a = 0; a < 3; a++) {
+    try {
+      const r = await fetch(HOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), redirect: 'follow', signal: AbortSignal.timeout(120000) });
+      const t = await r.text();
+      if (r.ok && t.startsWith('ok')) return t;
+      last = 'sheet refused: ' + r.status + ' ' + t.slice(0, 120);
+    } catch (e) { last = 'sheet timeout or network error'; }
+    await sleep(5000 * (a + 1));
+  }
+  throw new Error(last);
 }
 
 (async () => {
   if (!HOOK) throw new Error('SEC_WEBAPP secret is not set');
-  const cfg = await (await fetch(HOOK, { redirect: 'follow' })).json();   // { universe:[{t,cik}], fields:[...] }
+  const cfg = await (await fetch(HOOK, { redirect: 'follow', signal: AbortSignal.timeout(120000) })).json();   // { universe:[{t,cik}], fields:[...] }
   const tickers = await sec('https://www.sec.gov/files/company_tickers.json');
   const map = {}; Object.values(tickers).forEach(x => { map[x.ticker.toUpperCase()] = String(x.cik_str); });
 
@@ -45,7 +52,7 @@ async function hook(body) {
       ok++; rows += res.rows.length;
     } catch (e) {
       bad++;
-      await hook({ op: 'error', t: u.t, cik, note: String(e.message || e).slice(0, 300) });
+      await hook({ op: 'error', t: u.t, cik, note: String(e.message || e).slice(0, 300) }).catch(() => {});
     }
     await sleep(300);   // SEC asks for under 10 requests a second
   }
