@@ -18,14 +18,6 @@
    "sha256": "c51a9e68d5bc79eca4a088ff1838279474d4455ae05f13b6d18ff398e45429b8"
   },
   {
-   "slug": "equity-list",
-   "title": "Equity List",
-   "file": "equity-list.sealed",
-   "updated": "2026-12-02T22:56:21.165Z",
-   "drive_id": "1keOYuwTJXYiLJbhjOG12Zf2ufrUhxK9q",
-   "sha256": "c46c5b4ed27cb676914787440fe13c99444f7a2f647212579ce1f26c08ff4c26"
-  },
-  {
    "slug": "google-search-console",
    "title": "Google Search Console",
    "file": "google-search-console.sealed",
