@@ -1,5 +1,5 @@
 {
- "published": "2026-12-05T19:48:30+00:00",
+ "published": "2026-12-05T22:18:33+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
@@ -37,9 +37,9 @@
    "slug": "madison-research",
    "title": "Madison Research",
    "file": "madison-research.sealed",
-   "updated": "2026-12-05T19:48:18.156Z",
-   "drive_id": "1hw6xqUP9IayDOy2UEtaRyRIJELpis6TZ",
-   "sha256": "98055264573f2291f19b3eee3ea38c617373f1c8333ad27221de6eb4a09f4c46"
+   "updated": "2026-12-05T22:18:08.894Z",
+   "drive_id": "1rlt6pWbEoIC4LDY8hCCgbTUtR6SPzQdP",
+   "sha256": "18d105d8a43b0d2e85be0241edef54c7a6f9cfca66395079ca5399ec045a1592"
   },
   {
    "slug": "trade-report",
