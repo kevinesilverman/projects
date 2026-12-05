@@ -1,21 +1,21 @@
 {
- "published": "2026-12-03T03:19:55+00:00",
+ "published": "2026-12-05T19:09:40+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
    "title": "PM Dashboard",
    "file": "pm-dashboard.sealed",
-   "updated": "2026-12-02T23:27:19.338Z",
-   "drive_id": "161yLqpmAMoh8wPMczfBP2i_ktKDfmqFp",
-   "sha256": "e2590e9d2ff834e55fe340621b8af063b0c3dc63e469da9182ce1e96f9e190c4"
+   "updated": "2026-12-05T19:02:37.123Z",
+   "drive_id": "1ocQjjhUsUx3-FLTCxPpe3xwbSq_WviIz",
+   "sha256": "1fbad39ecc4ed5cb565abb2f7985df4a9a5fe0fcc3c210adaf6ac86b7994f085"
   },
   {
    "slug": "mission-control",
    "title": "Mission Control",
    "file": "mission-control.sealed",
-   "updated": "2026-12-02T12:21:55.420Z",
-   "drive_id": "113RMCawhK9WxLUFbf7aJDLMhSD6K7pGa",
-   "sha256": "c51a9e68d5bc79eca4a088ff1838279474d4455ae05f13b6d18ff398e45429b8"
+   "updated": "2026-12-04T12:19:30.565Z",
+   "drive_id": "1C2YpVPxxF5UbM-DI1nD4uqgo5kgIrF3f",
+   "sha256": "2edb3f9360a6169edd11936c15358b7a91fd78996ad7a13c3da14294a83a6142"
   },
   {
    "slug": "google-search-console",
@@ -29,25 +29,25 @@
    "slug": "investment-committee-report",
    "title": "Investment Committee Report",
    "file": "investment-committee-report.sealed",
-   "updated": "2026-12-03T03:17:20.186Z",
-   "drive_id": "1n7plQJQJBnL3n1R0hB55XsIYvzs-C8Na",
-   "sha256": "5bf3dfe7919d52dd439b3afd58ad65a97bb06c741c431c8a5d3047a513190e59"
+   "updated": "2026-12-03T17:53:20.333Z",
+   "drive_id": "1gScNhr9Z7m0VEM_81qJ1L1KUl7JY7Nzl",
+   "sha256": "44594b2e13578a4f5612a17a9321b241cb2b2f7a3fb3af005813832fbf6be7b4"
   },
   {
    "slug": "madison-research",
    "title": "Madison Research",
    "file": "madison-research.sealed",
-   "updated": "2026-12-02T12:38:27.829Z",
-   "drive_id": "187MLDTf-5MJXUJgqxdPsOoLOX6kVPvrs",
-   "sha256": "e13001bc8abdf16856619406aa35ef34e9450234c4d1aaf0ca736fdc1fd5b560"
+   "updated": "2026-12-05T19:02:36.009Z",
+   "drive_id": "1FDpu3heNhtp8jFrWrOvvrsRMSuibvoq6",
+   "sha256": "f91be0291b6ee9ce68ce69943683e238449fa897027b61f0d87b8f0169ce1d0c"
   },
   {
    "slug": "trade-report",
    "title": "Trade Report",
    "file": "trade-report.sealed",
-   "updated": "2026-12-03T03:17:18.882Z",
-   "drive_id": "138ZzdWfdiVRUi5c8vtZyfB1ddkNHJuwl",
-   "sha256": "dadd037b4f9a4cf37e6c156d2d5c40044832dfd9e330941a78754ceee04af55e"
+   "updated": "2026-12-03T18:02:31.315Z",
+   "drive_id": "1ZLAP2WfgetaHwb2VFIY2GLJcFiCJwhbE",
+   "sha256": "88409488c99fd7975897593e76afe90f78b89286061d9f1067dde55f548d2825"
   }
  ]
 }
