@@ -5,9 +5,9 @@
    "slug": "pm-dashboard",
    "title": "PM Dashboard",
    "file": "pm-dashboard.sealed",
-   "updated": "2026-12-07T18:14:47.940Z",
-   "drive_id": "1HiPHrAb37MG9dAGT_RRlTzn7ebTP-whz",
-   "sha256": "5376e3afbf12a386364ef03ebd960733261d9a144fd25f413790f043b155fbf7"
+   "updated": "2026-12-07T23:46:40.000Z",
+   "drive_id": "1SO0HlfmSADmnRzgdP9JgiKXY1zEVZPuA",
+   "sha256": "7b2667781b885fd06d36a61c28fd428fc010df2c59ed50810beb196c3a1920cd"
   },
   {
    "slug": "mission-control",
@@ -29,9 +29,9 @@
    "slug": "madison-research",
    "title": "Madison Research",
    "file": "madison-research.sealed",
-   "updated": "2026-12-07T23:09:11.309Z",
-   "drive_id": "1ipfx4kuZf-PCA3Do1M7Ppb5IagoYz_9w",
-   "sha256": "e82fbf6e0617deab464e90d27be33222c9adc1a2d9aa3b33b7d8671c6482dc00"
+   "updated": "2026-12-07T23:46:40.000Z",
+   "drive_id": "1s9yhwM8XXp0IpDWuVVgX88duwOYLbCVx",
+   "sha256": "6ed2891b8ef74546b2848553160bdedcd86208d6472b70785551339d7dfd6e5d"
   },
   {
    "slug": "trade-report",
