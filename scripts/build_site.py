@@ -160,9 +160,10 @@ def lock_page(inner_html, passcode, icon, title):
             f"<script>{js}</script></body></html>")
 
 
-HOME_PILL = (f'<a href="/" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2147483647;'
+HOME_PILL = (f'<a href="/madison-research/" style="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2147483647;'
              f'background:{NAVY};color:#fff;border:1px solid {GOLD};border-radius:999px;padding:7px 13px;'
-             f'font:600 13px -apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">&#8249; Apps</a>')
+             f'font:600 13px -apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">&#8249; Research</a>')
+HOME_APP = "madison-research"  # Kevin, 7 Dec 2026: the site opens straight into Madison Research; no tile page
 
 
 def with_home_link(page):
@@ -236,10 +237,17 @@ def main():
             continue
         os.makedirs(os.path.join(OUT, slug), exist_ok=True)
         with open(os.path.join(OUT, slug, "index.html"), "w") as f:
-            f.write(lock_page(with_home_link(page), passcode, icon, title))
+            f.write(lock_page(page if slug == HOME_APP else with_home_link(page), passcode, icon, title))
         tiles.append(tile)
-    with open(os.path.join(OUT, "index.html"), "w") as f:
+    # The tile list survives, locked, at /apps/ as a quiet fallback; the front door goes straight to Madison Research.
+    os.makedirs(os.path.join(OUT, "apps"), exist_ok=True)
+    with open(os.path.join(OUT, "apps", "index.html"), "w") as f:
         f.write(lock_page(render_home(tiles, now, icon), passcode, icon, "Madison Apps"))
+    with open(os.path.join(OUT, "index.html"), "w") as f:
+        f.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Madison Research</title>'
+                '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/madison-research/">'
+                '<script>location.replace("/madison-research/"+location.hash)</script></head>'
+                '<body><a href="/madison-research/">Madison Research</a></body></html>')
     with open(os.path.join(OUT, "CNAME"), "w") as f:
         f.write(DOMAIN + "\n")
     with open(os.path.join(OUT, ".nojekyll"), "w") as f:
