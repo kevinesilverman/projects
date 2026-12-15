@@ -1,13 +1,13 @@
 {
- "published": "2026-12-14T12:37:24+00:00",
+ "published": "2026-12-15T12:38:22+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
    "title": "PM Dashboard",
    "file": "pm-dashboard.sealed",
-   "updated": "2026-12-14T12:37:06.747Z",
-   "drive_id": "13dX7vZtCzG8gEQuEVICdsdKKX72UEym5",
-   "sha256": "47c1773ec8cda0970b44b13354573657cf58a6810ed21b76ffdda12aa8aee214"
+   "updated": "2026-12-15T12:37:59.611Z",
+   "drive_id": "1J9T_DMZXO0bU0FgHzDxwZ1MMLH_tLWcp",
+   "sha256": "4914674522adbf4f9be108ab350ea859f6c087883376a2ac821a24e5cd8fc79c"
   },
   {
    "slug": "mission-control",
@@ -29,9 +29,9 @@
    "slug": "madison-research",
    "title": "Madison Research",
    "file": "madison-research.sealed",
-   "updated": "2026-12-14T12:37:05.704Z",
-   "drive_id": "1H-r-B-yCBzJJ50fJTNRXvMk_J-TvzCHx",
-   "sha256": "fb0da3ea7c043720840a2b6cfc58ddd880fc36492352ac6f17e87b46a98e4914"
+   "updated": "2026-12-15T12:37:57.917Z",
+   "drive_id": "1qM_VA5CXtPCAamBwHIrgaNIi-Z1y9b65",
+   "sha256": "bd88400177753eaab4d4aa35889f3f4c9bb538d10c1c21580301876968e4fffd"
   },
   {
    "slug": "trade-report",
