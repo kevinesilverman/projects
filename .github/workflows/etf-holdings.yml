@@ -1,0 +1,30 @@
+name: ETF holdings
+
+# Pulls published holdings for Madison's Vanguard fund list (core, Russell series, sectors) and
+# saves them as a downloadable artifact. Run by hand from the Actions tab, and monthly after
+# month-end. Public fund data only; nothing is committed to this repo.
+on:
+  schedule:
+    - cron: "23 13 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pull Vanguard holdings
+        run: node etf/holdings.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etf-holdings
+          path: out/
+          retention-days: 30
