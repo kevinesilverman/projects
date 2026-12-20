@@ -1,0 +1,48 @@
+name: SEC archive (one-time)
+
+# Builds the fixed history archive for the Madison SEC Master Data (periods ending before 2016) as one CSV.
+# Run by hand only. This repo is public, so the CSV is encrypted to the public key given at run time
+# (RSA-OAEP wrapping a random AES-256 key) before it is uploaded; only the holder of the private key can
+# read it. The log prints counts only.
+on:
+  workflow_dispatch:
+    inputs:
+      pubkey:
+        description: "Base64 of the requester's RSA public key (PEM)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Build archive CSV
+        env:
+          SEC_WEBAPP: ${{ secrets.SEC_WEBAPP }}
+          OUT: ${{ runner.temp }}/archive.csv
+        run: node sec/archive.js
+      - name: Encrypt
+        env:
+          PUBKEY: ${{ github.event.inputs.pubkey }}
+          T: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          mkdir -p enc
+          echo "$PUBKEY" | base64 -d > "$T/pub.pem"
+          openssl rand -out "$T/k.bin" 32
+          gzip -9 -c "$T/archive.csv" > "$T/archive.csv.gz"
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in "$T/archive.csv.gz" -out enc/archive.csv.gz.enc -pass "file:$T/k.bin"
+          openssl pkeyutl -encrypt -pubin -inkey "$T/pub.pem" -pkeyopt rsa_padding_mode:oaep -in "$T/k.bin" -out enc/key.enc
+          rm -f "$T/archive.csv" "$T/archive.csv.gz" "$T/k.bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sec-archive-encrypted
+          path: enc/
+          retention-days: 1
