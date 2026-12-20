@@ -1,75 +1,79 @@
 // Madison ETF holdings pull, run by .github/workflows/etf-holdings.yml.
-// Fetches published holdings for the Vanguard funds below and writes one CSV per fund plus a
-// combined ticker list into ./out, uploaded as a workflow artifact. ETF holdings are public
-// fund disclosures (no client data). Nothing is committed to this repo.
+// Source: each fund's latest SEC Form N-PORT-P (official, same SEC-first rule as the SEC master pull).
+// Writes one CSV per fund plus a combined ticker list into ./out, uploaded as a workflow artifact.
+// ETF holdings are public fund disclosures (no client data). Nothing is committed to this repo.
 const fs = require('fs');
-const FUNDS = [
-  // core
+const FUNDS = (process.env.FUNDS || [
   'VOO', 'VTI', 'VUG', 'VTV', 'VO', 'VB', 'VBR', 'VIG', 'VYM', 'MGK', 'VV', 'VXF',
-  // Russell series (benchmark stand-ins)
   'VONE', 'VONV', 'VONG', 'VTWO', 'VTWV', 'VTWG', 'VTHR',
-  // sectors
   'VGT', 'VHT', 'VFH', 'VDE', 'VIS', 'VCR', 'VDC', 'VPU', 'VOX', 'VAW', 'VNQ'
-];
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
+].join(',')).split(',').map(s => s.trim()).filter(Boolean);
+const UA = 'Madison Partners LC research kevin.e.silverman@gmail.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const today = new Date().toISOString().slice(0, 10);
 fs.mkdirSync('out/holdings', { recursive: true });
 
-async function get(url) {
+async function get(url, type) {
   for (let a = 0; a < 3; a++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept': 'application/json' }, signal: AbortSignal.timeout(45000) });
-      if (r.ok) return await r.json();
+      const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Encoding': 'gzip, deflate' }, signal: AbortSignal.timeout(60000) });
+      if (r.ok) return type === 'json' ? r.json() : r.text();
       console.log('  http', r.status);
+      if (r.status === 404) return null;
     } catch (e) { console.log('  network error'); }
-    await sleep(3000 * (a + 1));
+    await sleep(2000 * (a + 1));
   }
   return null;
 }
-function findRows(j) {   // first array of objects that look like holdings
-  let best = null;
-  (function walk(o) {
-    if (best || !o || typeof o !== 'object') return;
-    if (Array.isArray(o)) { if (o.length && typeof o[0] === 'object' && ('ticker' in o[0] || 'longName' in o[0] || 'symbol' in o[0])) { best = o; return; } o.forEach(walk); return; }
-    Object.values(o).forEach(walk);
-  })(j);
-  return best || [];
-}
-const pick = (o, ...k) => { for (const x of k) if (o[x] != null && o[x] !== '') return o[x]; return ''; };
-const q = v => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const tag = (s, t) => { const m = s.match(new RegExp('<' + t + '[^>]*>([\\s\\S]*?)</' + t + '>')); return m ? m[1].trim() : ''; };
+const attr = (s, t) => { const m = s.match(new RegExp('<' + t + '\\s+value="([^"]*)"')); return m ? m[1].trim() : ''; };
+const norm = s => ' ' + String(s).toUpperCase().replace(/&AMP;/g, '&').replace(/[^A-Z0-9& ]/g, ' ')
+  .replace(/\b(INCORPORATED|INC|CORPORATION|CORP|COMPANY|CO|LTD|LIMITED|PLC|HOLDINGS?|GROUP|THE|CLASS [A-Z]|CL [A-Z]|NV|SA|AG|LP|LLC|REIT|TRUST)\b/g, ' ')
+  .replace(/\s+/g, ' ').trim() + ' ';
+const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 
 (async () => {
+  const mf = await get('https://www.sec.gov/files/company_tickers_mf.json', 'json');
+  const co = await get('https://www.sec.gov/files/company_tickers.json', 'json');
+  if (!mf || !co) { console.log('SEC ticker files unavailable'); process.exit(1); }
+  const fundMap = {}; mf.data.forEach(r => { fundMap[String(r[3]).toUpperCase()] = { cik: r[0], series: r[1] }; });
+  const byName = {}; Object.values(co).forEach(x => { const k = norm(x.title); if (!byName[k]) byName[k] = x.ticker.toUpperCase(); });
+  const tickerSet = new Set(Object.values(co).map(x => x.ticker.toUpperCase()));
+
   const union = {}, summary = [];
-  let firstKeys = true;
+  let showed = false;
   for (const f of FUNDS) {
-    const rows = []; let asOf = '';
-    for (let start = 1; start < 20000; start += 500) {
-      const j = await get(`https://investor.vanguard.com/investment-products/etfs/profile/api/${f}/portfolio-holding/stock?start=${start}&count=500`);
-      if (!j) break;
-      if (firstKeys) { console.log('response keys:', Object.keys(j).join(',')); firstKeys = false; }
-      asOf = asOf || pick(j, 'asOfDate', 'effectiveDate', 'date');
-      const page = findRows(j);
-      if (firstKeys === false && rows.length === 0 && page[0]) console.log('row keys:', Object.keys(page[0]).join(','));
-      rows.push(...page);
-      if (page.length < 500) break;
-      await sleep(800);
-    }
-    const out = [['Fund', 'As of', 'Ticker', 'Name', 'Weight %', 'Shares', 'Market value', 'CUSIP', 'ISIN', 'Sector']];
-    rows.forEach(r => {
-      const t = String(pick(r, 'ticker', 'symbol')).trim().toUpperCase();
-      out.push([f, asOf, t, pick(r, 'longName', 'shortName', 'name'), pick(r, 'percentWeight', 'weight'), pick(r, 'sharesHeld', 'shares'),
-        pick(r, 'marketValue', 'marketValueAmount'), pick(r, 'cusip'), pick(r, 'isin'), pick(r, 'sectorName', 'sector', 'secMainType')]);
-      if (t) { union[t] = union[t] || { name: pick(r, 'longName', 'shortName', 'name'), funds: [] }; union[t].funds.push(f); }
+    const id = fundMap[f];
+    if (!id) { console.log(f, 'not in SEC fund ticker file'); summary.push([f, '', '', 0, 0]); continue; }
+    const feed = await get(`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${id.series}&type=NPORT-P&dateb=&owner=include&count=5&output=atom`, 'text');
+    const acc = feed && (feed.match(/<accession-number>([\d-]+)<\/accession-number>/) || [])[1];
+    if (!acc) { console.log(f, 'no N-PORT filing found'); summary.push([f, '', '', 0, 0]); continue; }
+    await sleep(300);
+    const xml = await get(`https://www.sec.gov/Archives/edgar/data/${id.cik}/${acc.replace(/-/g, '')}/primary_doc.xml`, 'text');
+    if (!xml) { console.log(f, 'N-PORT document not found'); summary.push([f, acc, '', 0, 0]); continue; }
+    const asOf = tag(xml, 'repPdDate') || tag(xml, 'repPdEnd');
+    const netAssets = Number(tag(xml, 'netAssets')) || 0;
+    const blocks = xml.split('<invstOrSec>').slice(1).map(b => b.split('</invstOrSec>')[0]);
+    if (!showed && blocks[0]) { console.log('holding fields:', (blocks[0].match(/<([a-zA-Z]+)[\s>]/g) || []).map(x => x.replace(/[<\s>]/g, '')).filter((v, i, a) => a.indexOf(v) === i).join(',')); showed = true; }
+    const out = [['Fund', 'As of', 'Ticker', 'Ticker source', 'Name', 'Title', 'Weight %', 'Shares', 'Value USD', 'CUSIP', 'ISIN', 'LEI', 'Asset category', 'Country']];
+    let matched = 0;
+    blocks.forEach(b => {
+      const name = tag(b, 'name'), title = tag(b, 'title');
+      let t = (attr(b, 'ticker') || '').toUpperCase(), src = t ? 'N-PORT' : '';
+      if (t && !tickerSet.has(t) && tickerSet.has(t.replace('.', '-'))) t = t.replace('.', '-');
+      if (!t) { const m = byName[norm(name)] || byName[norm(title)]; if (m) { t = m; src = 'name match'; } }
+      if (t) matched++;
+      out.push([f, asOf, t, src, name, title, tag(b, 'pctVal'), tag(b, 'balance'), tag(b, 'valUSD'), tag(b, 'cusip'), attr(b, 'isin'), tag(b, 'lei'), tag(b, 'assetCat'), tag(b, 'invCountry')]);
+      if (t && tag(b, 'assetCat') === 'EC') { union[t] = union[t] || { name, funds: [] }; union[t].funds.push(f); }
     });
-    fs.writeFileSync(`out/holdings/${f}_holdings_${today}.csv`, out.map(r => r.map(q).join(',')).join('\n'));
-    summary.push([f, asOf, rows.length]);
-    console.log(f, 'holdings:', rows.length);
-    await sleep(1500);
+    fs.writeFileSync(`out/holdings/${f}_holdings_${asOf || today}.csv`, out.map(r => r.map(q).join(',')).join('\n'));
+    summary.push([f, acc, asOf, blocks.length, matched, netAssets]);
+    console.log(f, 'as of', asOf, 'holdings:', blocks.length, 'with ticker:', matched);
+    await sleep(500);
   }
   const u = [['Ticker', 'Name', 'Fund count', 'Funds']].concat(Object.keys(union).sort().map(t => [t, union[t].name, union[t].funds.length, union[t].funds.join(' ')]));
   fs.writeFileSync(`out/Vanguard_holdings_ticker_union_${today}.csv`, u.map(r => r.map(q).join(',')).join('\n'));
-  fs.writeFileSync(`out/Vanguard_holdings_summary_${today}.csv`, [['Fund', 'As of', 'Holdings']].concat(summary).map(r => r.map(q).join(',')).join('\n'));
-  console.log('unique tickers:', Object.keys(union).length);
-  if (!summary.some(s => s[2] > 0)) { console.log('No holdings returned'); process.exit(1); }
+  fs.writeFileSync(`out/Vanguard_holdings_summary_${today}.csv`, [['Fund', 'N-PORT accession', 'As of', 'Holdings', 'With ticker', 'Net assets']].concat(summary).map(r => r.map(q).join(',')).join('\n'));
+  console.log('unique equity tickers:', Object.keys(union).length);
+  if (!summary.some(s => s[3] > 0)) process.exit(1);
 })();

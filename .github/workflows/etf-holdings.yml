@@ -1,12 +1,17 @@
 name: ETF holdings
 
-# Pulls published holdings for Madison's Vanguard fund list (core, Russell series, sectors) and
+# Pulls the latest SEC N-PORT holdings for Madison's Vanguard fund list (core, Russell series, sectors) and
 # saves them as a downloadable artifact. Run by hand from the Actions tab, and monthly after
 # month-end. Public fund data only; nothing is committed to this repo.
 on:
   schedule:
     - cron: "23 13 3 * *"
   workflow_dispatch:
+    inputs:
+      funds:
+        description: "Comma-separated fund tickers (blank = full list)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -21,6 +26,8 @@ jobs:
         with:
           node-version: "20"
       - name: Pull Vanguard holdings
+        env:
+          FUNDS: ${{ github.event.inputs.funds }}
         run: node etf/holdings.js
       - uses: actions/upload-artifact@v4
         if: always()
