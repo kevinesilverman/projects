@@ -8,14 +8,30 @@ on:
   workflow_dispatch:
     inputs:
       pubkey:
-        description: "Base64 of the requester's RSA public key (PEM)"
-        required: true
+        description: "Base64 of the requester's RSA public key (PEM); leave blank with cleanup=yes"
+        required: false
+        default: ""
+      cleanup:
+        description: "yes = only delete the temporary draft releases this workflow made"
+        required: false
+        default: "no"
 
 permissions:
   contents: write   # only to attach the encrypted file to a draft release (drafts are visible to collaborators only)
 
 jobs:
+  cleanup:
+    if: github.event.inputs.cleanup == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete temporary draft releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "${{ github.repository }}" --json tagName,isDraft --jq '.[] | select(.isDraft and (.tagName|startswith("sec-archive-"))) | .tagName' \
+            | while read -r t; do gh release delete "$t" --yes --cleanup-tag --repo "${{ github.repository }}"; echo "deleted one draft"; done
   build:
+    if: github.event.inputs.cleanup != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
