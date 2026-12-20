@@ -32,6 +32,27 @@ const norm = s => ' ' + String(s).toUpperCase().replace(/&AMP;/g, '&').replace(/
   .replace(/\s+/g, ' ').trim() + ' ';
 const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 
+
+// Latest N-PORT-P for one fund series: walk the trust's recent N-PORT-P filings (newest first)
+// and read each small filing header until its SERIES-ID matches.
+const subCache = {}, hdrCache = {};
+async function latestNport(cik, series) {
+  if (!subCache[cik]) subCache[cik] = await get(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`, 'json');
+  const r = subCache[cik] && subCache[cik].filings && subCache[cik].filings.recent;
+  if (!r) return null;
+  for (let i = 0; i < r.form.length; i++) {
+    if (r.form[i] !== 'NPORT-P') continue;
+    const acc = r.accessionNumber[i];
+    if (!(acc in hdrCache)) {
+      await sleep(150);
+      const h = await get(`https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g, '')}/${acc}.hdr.sgml`, 'text');
+      hdrCache[acc] = h ? (h.match(/<SERIES-ID>\s*(S\d+)/g) || []).map(x => x.replace(/<SERIES-ID>\s*/, '')) : [];
+    }
+    if (hdrCache[acc].includes(series)) return acc;
+  }
+  return null;
+}
+
 (async () => {
   const mf = await get('https://www.sec.gov/files/company_tickers_mf.json', 'json');
   const co = await get('https://www.sec.gov/files/company_tickers.json', 'json');
@@ -45,8 +66,7 @@ const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' +
   for (const f of FUNDS) {
     const id = fundMap[f];
     if (!id) { console.log(f, 'not in SEC fund ticker file'); summary.push([f, '', '', 0, 0]); continue; }
-    const feed = await get(`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${id.series}&type=NPORT-P&dateb=&owner=include&count=5&output=atom`, 'text');
-    const acc = feed && (feed.match(/<accession-number>([\d-]+)<\/accession-number>/) || [])[1];
+    const acc = await latestNport(id.cik, id.series);
     if (!acc) { console.log(f, 'no N-PORT filing found'); summary.push([f, '', '', 0, 0]); continue; }
     await sleep(300);
     const xml = await get(`https://www.sec.gov/Archives/edgar/data/${id.cik}/${acc.replace(/-/g, '')}/primary_doc.xml`, 'text');
