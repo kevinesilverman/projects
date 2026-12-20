@@ -61,7 +61,7 @@ async function latestNport(cik, series) {
   const byName = {}; Object.values(co).forEach(x => { const k = norm(x.title); if (!byName[k]) byName[k] = x.ticker.toUpperCase(); });
   const tickerSet = new Set(Object.values(co).map(x => x.ticker.toUpperCase()));
 
-  const union = {}, summary = [];
+  const union = {}, summary = [], all = [['Fund', 'As of', 'Ticker', 'Name', 'Weight %', 'Shares', 'Value USD', 'Asset category', 'Country', 'CUSIP']];
   let showed = false;
   for (const f of FUNDS) {
     const id = fundMap[f];
@@ -84,6 +84,7 @@ async function latestNport(cik, series) {
       if (!t) { const m = byName[norm(name)] || byName[norm(title)]; if (m) { t = m; src = 'name match'; } }
       if (t) matched++;
       out.push([f, asOf, t, src, name, title, tag(b, 'pctVal'), tag(b, 'balance'), tag(b, 'valUSD'), tag(b, 'cusip'), attr(b, 'isin'), tag(b, 'lei'), tag(b, 'assetCat'), tag(b, 'invCountry')]);
+      all.push([f, asOf, t, name, tag(b, 'pctVal'), tag(b, 'balance'), tag(b, 'valUSD'), tag(b, 'assetCat'), tag(b, 'invCountry'), tag(b, 'cusip')]);
       if (t && tag(b, 'assetCat') === 'EC') { union[t] = union[t] || { name, funds: [] }; union[t].funds.push(f); }
     });
     fs.writeFileSync(`out/holdings/${f}_holdings_${asOf || today}.csv`, out.map(r => r.map(q).join(',')).join('\n'));
@@ -94,6 +95,8 @@ async function latestNport(cik, series) {
   const u = [['Ticker', 'Name', 'Fund count', 'Funds']].concat(Object.keys(union).sort().map(t => [t, union[t].name, union[t].funds.length, union[t].funds.join(' ')]));
   fs.writeFileSync(`out/Vanguard_holdings_ticker_union_${today}.csv`, u.map(r => r.map(q).join(',')).join('\n'));
   fs.writeFileSync(`out/Vanguard_holdings_summary_${today}.csv`, [['Fund', 'N-PORT accession', 'As of', 'Holdings', 'With ticker', 'Net assets']].concat(summary).map(r => r.map(q).join(',')).join('\n'));
-  console.log('unique equity tickers:', Object.keys(union).length);
+  // One combined file (all funds, the columns a dashboard needs) for the Madison ETF Holdings sheet.
+  fs.writeFileSync('out/Vanguard_holdings_all_funds.csv', all.map(r => r.map(q).join(',')).join('\n'));
+  console.log('unique equity tickers:', Object.keys(union).length, 'combined rows:', all.length - 1);
   if (!summary.some(s => s[3] > 0)) process.exit(1);
 })();

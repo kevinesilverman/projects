@@ -12,12 +12,31 @@ on:
         description: "Comma-separated fund tickers (blank = full list)"
         required: false
         default: ""
+      handoff:
+        description: "yes = also attach the combined CSVs to a draft release (public fund data) for loading into Drive"
+        required: false
+        default: "no"
+      cleanup:
+        description: "yes = only delete the draft releases this workflow made"
+        required: false
+        default: "no"
 
 permissions:
-  contents: read
+  contents: write   # only for the optional draft-release hand-off and its cleanup
 
 jobs:
+  cleanup:
+    if: github.event.inputs.cleanup == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete hand-off draft releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "${{ github.repository }}" --json tagName,isDraft --jq '.[] | select(.isDraft and (.tagName|startswith("etf-holdings-"))) | .tagName' \
+            | while read -r t; do gh release delete "$t" --yes --cleanup-tag --repo "${{ github.repository }}"; echo "deleted one draft"; done
   pull:
+    if: github.event.inputs.cleanup != 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,3 +54,8 @@ jobs:
           name: etf-holdings
           path: out/
           retention-days: 30
+      - name: Hand off combined CSVs (draft release)
+        if: github.event.inputs.handoff == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "etf-holdings-${{ github.run_id }}" out/Vanguard_holdings_all_funds.csv out/Vanguard_holdings_summary_*.csv --draft --title "ETF holdings hand-off (temporary)" --notes "Public N-PORT holdings for loading into Drive. Delete after download." --repo "${{ github.repository }}"
