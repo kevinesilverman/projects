@@ -2,7 +2,7 @@ name: SEC archive (one-time)
 
 # Builds the fixed history archive for the Madison SEC Master Data (periods ending before 2016) as one CSV.
 # Run by hand only. This repo is public, so the CSV is encrypted to the public key given at run time
-# (RSA-OAEP wrapping a random AES-256 key) before it is uploaded; only the holder of the private key can
+# (RSA-OAEP wrapping a random AES-256 key) and attached to a draft release, which the requester deletes after download; only the holder of the private key can
 # read it. The log prints counts only.
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write   # only to attach the encrypted file to a draft release (drafts are visible to collaborators only)
 
 jobs:
   build:
@@ -41,8 +41,7 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -salt -in "$T/archive.csv.gz" -out enc/archive.csv.gz.enc -pass "file:$T/k.bin"
           openssl pkeyutl -encrypt -pubin -inkey "$T/pub.pem" -pkeyopt rsa_padding_mode:oaep -in "$T/k.bin" -out enc/key.enc
           rm -f "$T/archive.csv" "$T/archive.csv.gz" "$T/k.bin"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sec-archive-encrypted
-          path: enc/
-          retention-days: 1
+      - name: Attach to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "sec-archive-${{ github.run_id }}" enc/archive.csv.gz.enc enc/key.enc --draft --title "SEC archive (encrypted, temporary)" --notes "Encrypted one-time archive build. Delete after download." --repo "${{ github.repository }}"
