@@ -1,11 +1,9 @@
 name: ETF holdings
 
 # Pulls the latest SEC N-PORT holdings for Madison's Vanguard fund list (core, Russell series, sectors) and
-# saves them as a downloadable artifact. Run by hand from the Actions tab, and monthly after
-# month-end. Public fund data only; nothing is committed to this repo.
+# saves them as a downloadable artifact. Run by hand from the Actions tab. The monthly load now runs in
+# madison-data.yml (BigQuery). Public fund data only; nothing is committed to this repo.
 on:
-  schedule:
-    - cron: "23 13 3 * *"
   workflow_dispatch:
     inputs:
       funds:
@@ -34,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --repo "${{ github.repository }}" --json tagName,isDraft --jq '.[] | select(.isDraft and (.tagName|startswith("etf-holdings-"))) | .tagName' \
-            | while read -r t; do gh release delete "$t" --yes --cleanup-tag --repo "${{ github.repository }}"; echo "deleted one draft"; done
+            | while read -r t; do gh release delete "$t" --yes --repo "${{ github.repository }}"; echo "deleted one draft"; done
   pull:
     if: github.event.inputs.cleanup != 'yes'
     runs-on: ubuntu-latest

@@ -1,0 +1,48 @@
+name: Madison data store (BigQuery)
+
+# Loads public data into BigQuery project madison-research-dept: the top 100 ETFs by AUM, SEC N-PORT
+# holdings for those funds plus Madison's 30 Vanguard funds, SEC fundamentals for every company held,
+# and daily prices; then rebuilds the views and writes fund summaries into the Madison ETF Dashboard.
+# Signs in to Google with no key file (keyless GitHub -> Google link, service account madison-loader).
+# Runs monthly on the 3rd at about 7:15 am Central; run by hand from the Actions tab for a refresh.
+on:
+  schedule:
+    - cron: "17 13 3 * *"
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Comma list of steps (blank = all): rankings,holdings,companies,financials,prices,views,extract"
+        required: false
+        default: ""
+      funds:
+        description: "Holdings step only: comma list of fund tickers (blank = all tracked funds)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write   # keyless sign-in to Google
+
+concurrency:
+  group: madison-data
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/394475688525/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: madison-loader@madison-research-dept.iam.gserviceaccount.com
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet google-cloud-bigquery google-api-python-client google-auth
+      - name: Load
+        env:
+          STEPS: ${{ github.event.inputs.steps }}
+          FUNDS: ${{ github.event.inputs.funds }}
+        run: python bq/load.py

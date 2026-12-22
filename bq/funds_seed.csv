@@ -1,0 +1,116 @@
+ticker,category,grp,asset_class,top100_rank
+VOO,1,Core,US equity,1
+VTI,1,Core,US equity,4
+VV,1,Core,US equity,54
+MGK,1,Core,US equity,89
+VUG,1,Core,US equity,7
+VTV,1,Core,US equity,8
+VO,1,Core,US equity,26
+VB,1,Core,US equity,33
+VBR,1,Core,US equity,79
+VXF,1,Core,US equity,87
+VIG,1,Dividend,US equity,22
+VYM,1,Dividend,US equity,32
+VONE,1,Russell,US equity,
+VONG,1,Russell,US equity,66
+VONV,1,Russell,US equity,
+VTHR,1,Russell,US equity,
+VTWO,1,Russell,US equity,
+VTWG,1,Russell,US equity,
+VTWV,1,Russell,US equity,
+VGT,1,Sector,US equity,15
+VHT,1,Sector,US equity,
+VFH,1,Sector,US equity,
+VDE,1,Sector,US equity,
+VIS,1,Sector,US equity,
+VCR,1,Sector,US equity,
+VDC,1,Sector,US equity,
+VPU,1,Sector,US equity,
+VOX,1,Sector,US equity,
+VAW,1,Sector,US equity,
+VNQ,1,Sector,US equity,76
+IVV,2,Top 100,US equity,2
+SPY,2,Top 100,US equity,3
+QQQ,2,Top 100,US equity,5
+VEA,2,Top 100,Intl equity,6
+IEFA,2,Top 100,Intl equity,9
+SPYM,2,Top 100,US equity,10
+BND,2,Top 100,Bond,11
+VXUS,2,Top 100,Intl equity,12
+AGG,2,Top 100,Bond,13
+IEMG,2,Top 100,Intl equity,14
+SGOV,2,Top 100,Bond,16
+SCHD,2,Top 100,US equity,17
+GLD,2,Top 100,Commodity,18
+IJH,2,Top 100,US equity,19
+IWF,2,Top 100,US equity,20
+VWO,2,Top 100,Intl equity,21
+XLK,2,Top 100,US equity,23
+QQQM,2,Top 100,US equity,24
+RSP,2,Top 100,US equity,25
+IJR,2,Top 100,US equity,27
+ITOT,2,Top 100,US equity,28
+BNDX,2,Top 100,Bond,29
+IWD,2,Top 100,US equity,30
+VT,2,Top 100,Global equity,31
+IVW,2,Top 100,US equity,34
+EFA,2,Top 100,Intl equity,35
+IWM,2,Top 100,US equity,36
+SCHX,2,Top 100,US equity,37
+VCIT,2,Top 100,Bond,38
+VEU,2,Top 100,Intl equity,39
+SCHF,2,Top 100,Intl equity,40
+SMH,2,Top 100,US equity,41
+SCHG,2,Top 100,US equity,42
+IWR,2,Top 100,US equity,43
+IXUS,2,Top 100,Intl equity,44
+VTEB,2,Top 100,Bond,45
+IAU,2,Top 100,Commodity,46
+MUB,2,Top 100,Bond,47
+BIL,2,Top 100,Bond,48
+DFAC,2,Top 100,US equity,49
+XLF,2,Top 100,US equity,50
+TLT,2,Top 100,Bond,51
+SPYG,2,Top 100,US equity,52
+IUSB,2,Top 100,Bond,53
+XLV,2,Top 100,US equity,55
+IVE,2,Top 100,US equity,56
+BSV,2,Top 100,Bond,57
+IWB,2,Top 100,US equity,58
+VCSH,2,Top 100,Bond,59
+IEF,2,Top 100,Bond,60
+DIA,2,Top 100,US equity,61
+JEPI,2,Top 100,US equity,62
+DGRO,2,Top 100,US equity,63
+VGIT,2,Top 100,Bond,64
+QUAL,2,Top 100,US equity,65
+JPST,2,Top 100,Bond,67
+SCHB,2,Top 100,US equity,68
+SOXX,2,Top 100,US equity,69
+DYNF,2,Top 100,US equity,70
+SPDW,2,Top 100,Intl equity,71
+JEPQ,2,Top 100,US equity,72
+XLE,2,Top 100,US equity,73
+GOVT,2,Top 100,Bond,74
+SPYV,2,Top 100,US equity,75
+VGSH,2,Top 100,Bond,77
+CGDV,2,Top 100,US equity,78
+JAAA,2,Top 100,Bond,80
+MBB,2,Top 100,Bond,81
+LQD,2,Top 100,Bond,82
+IDEV,2,Top 100,Intl equity,83
+IUSG,2,Top 100,US equity,84
+ACWI,2,Top 100,Global equity,85
+IBIT,2,Top 100,Crypto,86
+XLI,2,Top 100,US equity,88
+AVUV,2,Top 100,US equity,90
+FBND,2,Top 100,Bond,91
+EFV,2,Top 100,Intl equity,92
+VGK,2,Top 100,Intl equity,93
+BIV,2,Top 100,Bond,94
+GLDM,2,Top 100,Commodity,95
+USHY,2,Top 100,Bond,96
+TQQQ,2,Top 100,Leveraged,97
+FNDX,2,Top 100,US equity,98
+IUSV,2,Top 100,US equity,99
+SHY,2,Top 100,Bond,100
