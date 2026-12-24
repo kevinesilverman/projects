@@ -1,13 +1,13 @@
 {
- "published": "2026-12-23T12:37:15+00:00",
+ "published": "2026-12-24T12:36:41+00:00",
  "apps": [
   {
    "slug": "pm-dashboard",
    "title": "PM Dashboard",
    "file": "pm-dashboard.sealed",
-   "updated": "2026-12-23T12:37:06.995Z",
-   "drive_id": "1ZFId9OiEGF3qiSQMIejrrLPu8XaqK5-D",
-   "sha256": "48ac9af1060b3c7563afe58d6422fd453dd54b9c3e9325fee46118861bc0315a"
+   "updated": "2026-12-24T12:36:21.834Z",
+   "drive_id": "1Ag5b5po0O5wWWxRu2hsnGkkrv-eg05Nr",
+   "sha256": "80a75f2b2c978f6c97da36c22bbc13e5d71fce488e9221f63c0e937d188bf7dc"
   },
   {
    "slug": "mission-control",
@@ -29,9 +29,11 @@
    "slug": "madison-research",
    "title": "Madison Research",
    "file": "madison-research.sealed",
-   "updated": "2026-12-23T12:37:05.915Z",
-   "drive_id": "13pH5RtHmYzvoFPZbAdcevBhyL0Hs63vi",
-   "sha256": "03f038e9cf09e213fe8f5ad9b7a08dba1b8c244de229c83977c975d7eab5a02b"
+   "updated": "2026-12-24T12:36:20.724Z",
+   "drive_id": "1zdjZ3CskZw8pMChUKswwvJjzDuD5vgto",
+   "sha256": "a3bf9f52007d08802b0e6c472fe0adf734689582e98a2dde5a4f2626c95d5d9f",
+   "held": true,
+   "held_reason": "account number (1 match(es))"
   },
   {
    "slug": "trade-report",
