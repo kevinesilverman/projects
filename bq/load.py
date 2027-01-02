@@ -8,7 +8,7 @@ Steps (STEPS env, comma list; default all):
   rankings   top 100 US ETFs by AUM from ETFdb -> etf.rankings (one snapshot per month) + ref.funds
   holdings   latest N-PORT-P for every fund in ref.funds -> etf.filings, etf.holdings (append new filings only)
   companies  SEC ticker/CIK/exchange list + SIC for held companies -> ref.companies
-  financials SEC XBRL frames (key line items, recent quarters/years) -> sec.facts (rebuilt each run)
+  financials SEC XBRL frames (key line items, recent quarters/years) -> sec.facts (adds and updates; never drops a quarter)
   prices     daily closes for held tickers + funds -> market.prices (append new days)
   views      (re)create views.* SQL views
   extract    write fund summary + top holdings into the Madison ETF Dashboard (BQ_ tabs)
@@ -334,10 +334,47 @@ def step_financials():
                          "accn": r.get("accn"), "loaded_at": NOW.isoformat()})
         if i % 50 == 0:
             log("  frames", i, "/", len(jobs), "rows so far", len(rows))
-    load_rows("sec", "facts", [("taxonomy", "STRING"), ("tag", "STRING"), ("unit", "STRING"), ("frame", "STRING"), ("kind", "STRING"), ("cik", "STRING"),
-                               ("entity", "STRING"), ("start", "DATE"), ("end", "DATE"), ("val", "FLOAT64"), ("accn", "STRING"), ("loaded_at", "TIMESTAMP")],
-              rows, mode="truncate")
-    log("financials: sec.facts rows", len(rows), "from", len(jobs), "frames")
+    save_facts(rows)
+    log("financials: fetched", len(rows), "rows from", len(jobs), "frames")
+
+
+FACT_SCHEMA = [("taxonomy", "STRING"), ("tag", "STRING"), ("unit", "STRING"), ("frame", "STRING"), ("kind", "STRING"), ("cik", "STRING"),
+               ("entity", "STRING"), ("start", "DATE"), ("end", "DATE"), ("val", "FLOAT64"), ("accn", "STRING"), ("loaded_at", "TIMESTAMP")]
+FACT_KEY = ("taxonomy", "tag", "unit", "frame", "cik")
+
+
+def facts_merge_sql(target, stage):
+    """Add new facts and update changed ones. Rows already in the target are never deleted, so
+    quarters that fall out of the fetch window (for example 2024 Q2, FY2023) stay."""
+    q = lambda c: f"`{c}`"  # "end" is a reserved word in BigQuery
+    on = " AND ".join(f"t.{q(k)} = s.{q(k)}" for k in FACT_KEY)
+    cols = [n for n, _ in FACT_SCHEMA]
+    upd = ", ".join(f"{q(c)} = s.{q(c)}" for c in cols if c not in FACT_KEY)
+    return (f"MERGE `{target}` t USING (SELECT * FROM `{stage}` "
+            f"QUALIFY ROW_NUMBER() OVER (PARTITION BY {', '.join(q(k) for k in FACT_KEY)} ORDER BY loaded_at DESC) = 1) s ON {on} "
+            f"WHEN MATCHED THEN UPDATE SET {upd} "
+            f"WHEN NOT MATCHED THEN INSERT ({', '.join(q(c) for c in cols)}) VALUES ({', '.join('s.' + q(c) for c in cols)})")
+
+
+def save_facts(rows):
+    if not rows:
+        log("financials: nothing fetched; sec.facts left as it is")
+        return
+    target = table("sec", "facts")
+    if exists("sec", "facts"):
+        # A same-day copy before any write, so one run can always be undone.
+        backup = table("sec", "facts_backup_" + NOW.strftime("%Y%m%d"))
+        bq.query(f"CREATE TABLE IF NOT EXISTS `{backup}` COPY `{target}`").result()
+        log("financials: backup", backup.split(".")[-1])
+    else:  # first ever run: nothing to keep
+        load_rows("sec", "facts", FACT_SCHEMA, rows, mode="truncate")
+        log("financials: sec.facts created with", len(rows), "rows")
+        return
+    load_rows("sec", "facts_stage", FACT_SCHEMA, rows, mode="truncate")  # the stage table only
+    before = query(f"SELECT COUNT(*) n FROM `{target}`")[0]["n"]
+    bq.query(facts_merge_sql(target, table("sec", "facts_stage"))).result()
+    after = query(f"SELECT COUNT(*) n FROM `{target}`")[0]["n"]
+    log("financials: sec.facts rows", before, "->", after)
 
 
 # ---------------------------------------------------------------- prices

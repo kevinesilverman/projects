@@ -107,7 +107,7 @@ LEFT JOIN `{P}.views.company_fundamentals` cf ON cf.cik = m.cik;
 
 CREATE OR REPLACE VIEW `{P}.views.fund_top_holdings` AS
 SELECT fund, ticker, name, weight_pct, has_sec_data, ROW_NUMBER() OVER (PARTITION BY fund ORDER BY weight_pct DESC) AS rnk FROM (
-  SELECT fund, COALESCE(ticker, holding_ticker) AS ticker, ANY_VALUE(name) AS name, SUM(weight_pct) AS weight_pct, LOGICAL_OR(has_sec_data) AS has_sec_data
+  SELECT fund, ANY_VALUE(COALESCE(ticker, holding_ticker)) AS ticker, ANY_VALUE(name) AS name, SUM(weight_pct) AS weight_pct, LOGICAL_OR(has_sec_data) AS has_sec_data
   FROM `{P}.views.fund_lookthrough` GROUP BY fund, COALESCE(ticker, holding_ticker, name)
 );
 
